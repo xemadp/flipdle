@@ -1,4 +1,4 @@
-import {day,daily,unlimited,limit,fresh,restore,rows,flip,reverse,won,done,play,score} from './game.mjs'
+import {day,daily,unlimited,limit,fresh,restore,rows,flip,reverse,summary,done,play,score} from './game.mjs'
 const $ = s=>document.querySelector(s)
 const fa = n=>n.toLocaleString('fa-IR')
 const symbols={exact:'✓',present:'↔',absent:'×'}
@@ -17,6 +17,8 @@ function save(key,value){
 const mode=load('flipdle-mode') || {free:false,double:false}
 const slot=()=> 'flipdle-v3'+(mode.free?'-free':'')+(mode.double?'-double':'')
 function reset(restart=false){
+  reviewing=false
+  $('#results').hidden=true
   today=day()
   const saved=load(slot())
   answers=mode.free
@@ -110,19 +112,69 @@ function drawGrid(grid,guesses,draft,answer,finished){
   }
   return colors
 }
+let reviewing=false
+const timeInTehran=new Intl.DateTimeFormat('en-GB',{
+  timeZone:'Asia/Tehran',hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'
+})
+function tick(){
+  if(mode.free) return
+  if(day()!==today) return reset()
+  if($('#results').hidden) return
+  const [h,m,s]=timeInTehran.format(new Date()).split(':').map(Number)
+  const left=86400-h*3600-m*60-s
+  $('#timer').textContent=[Math.floor(left/3600),Math.floor(left/60)%60,left%60]
+    .map(n=>fa(n).padStart(2,'۰')).join(':')
+}
+function showResults({faces,solved,used,maximum}){
+  const card=$('#results')
+  const opening=card.hidden
+  card.hidden=false
+  $('#resultMode').textContent=(mode.free?'نامحدود':'روزانه')+' · '+(mode.double?'دوتایی':'تکی')
+  $('#outcome').textContent=solved===faces.length?'آفرین! همه را پیدا کردی':
+    solved===0?'این بار واژه‌ها پنهان ماندند':
+    solved===faces.length-1?'فقط یک واژه مانده بود!':'بازی تمام شد'
+  $('#found').textContent=fa(solved)+' از '+fa(faces.length)
+  $('#used').textContent=fa(used)+' از '+fa(maximum)
+  $('#breakdown').replaceChildren(...faces.map(({answer,solvedAt},i)=>{
+    const row=document.createElement('div')
+    row.className=solvedAt?'hit':'miss'
+    const label=document.createElement('span')
+    label.textContent=(i%2?'پشت':'رو')+(mode.double?' · جدول '+fa(1+Math.floor(i/2)):'')
+    const word=document.createElement('bdi')
+    word.textContent=answer
+    const result=document.createElement('span')
+    result.textContent=solvedAt?'✓ حدس '+fa(solvedAt):'× پیدا نشد'
+    row.append(label,word,result)
+    return row
+  }))
+  $('#next').hidden=mode.free
+  tick()
+  stages.hidden=!reviewing
+  $('#review').textContent=reviewing?'پنهان کردن جدول':'نمایش جدول'
+  $('#review').setAttribute('aria-expanded',reviewing)
+  if(opening) $('#outcome').focus({preventScroll:true})
+}
+$('#review').onclick=()=>{
+  reviewing=!reviewing
+  render()
+  if(reviewing) stages.scrollIntoView({block:'nearest'})
+}
+$('#resultShare').onclick=()=>$('#share').click()
 function render(message){
   document.body.classList.toggle('back',state.boards.every(board=>board.side===1))
   paintKeys(views.slice(0,state.boards.length).map(draw))
-  const solved=answers.filter((answer,i)=>rows(state,i).includes(answer)).length
-  const reveal=side=>answers.filter((_,i)=>i%2===side).join('، ')
-  $('#status').textContent=message || (won(state,answers)?'آفرین! همهٔ واژه‌ها را پیدا کردی':
-    done(state,answers)?'رو: '+reveal(0)+' · پشت: '+reveal(1):
-    solved?fa(solved)+' از '+fa(answers.length)+' واژه پیدا شد':'')
+  const stats=summary(state,answers)
+  const finished=done(state,answers)
+  $('#keys').hidden=finished
+  stages.hidden=false
+  if(finished) showResults(stats)
+  $('#status').textContent=message || (!finished && stats.solved?
+    fa(stats.solved)+' از '+fa(answers.length)+' واژه پیدا شد':'')
   save(slot(),{today,puzzle:answers.join('|'),answers,state})
 }
 function input(key){
   if(!mode.free && day()!==today) return reset()
-  render(play(state,answers,key))
+  if(!done(state,answers)) render(play(state,answers,key))
 }
 for(const row of ['ضصثقفغعهخحجچ','شسیبلاتنمکگ','ظطزرذدپوژآ','Backspace Enter']){
   const line=document.createElement('div')
@@ -204,4 +256,5 @@ $('#share').onclick=async()=>{
   catch {prompt('نتیجه را کپی کن',text)}
 }
 reset()
-setInterval(()=>{if(!mode.free && day()!==today) reset()},10000)
+setInterval(tick,1000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden) tick()})

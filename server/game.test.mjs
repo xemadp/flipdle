@@ -1,7 +1,7 @@
 import guesses from "../docs/data/guesses.mjs"
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {day,pair,daily,unlimited,pool,fresh,restore,play,rows,flip,done,won} from '../docs/game.mjs'
+import {day,pair,daily,unlimited,pool,fresh,restore,summary,play,rows,flip,done,won} from '../docs/game.mjs'
 import {normalize} from '../docs/words.mjs'
 test('Tehran midnight and unique normalized answers',()=>{
   assert.equal(day(new Date('2026-12-27T20:30Z')),day(new Date('2026-12-27T20:29Z'))+1)
@@ -114,4 +114,26 @@ test('Double grants nine shared guesses and rejects a tenth',()=>{
     play(state,four,'Enter')
   }
   for(let face=0;face<4;face++) assert.equal(rows(state,face).length,9)
+})
+test('results cover every Single and Double outcome and keep first solve numbers',()=>{
+  for(const double of [false,true]){
+    const words=double?[...answers,'پرنده','ستاره']:answers
+    for(let count=0;count<=words.length;count++){
+      const state=fresh(double)
+      const enter=word=>{
+        for(const letter of word) play(state,words,letter)
+        play(state,words,'Enter')
+      }
+      for(let i=0;i<count;i++){
+        if(i%2) flip(state,Math.floor(i/2))
+        enter(words[i])
+      }
+      for(let i=0;i<9;i++) enter(count?words[count-1]:'داماد')
+      const result=summary(state,words)
+      assert.ok(done(state,words))
+      assert.equal(result.solved,count)
+      assert.equal(result.used,count===words.length?count:double?9:7)
+      assert.deepEqual(result.faces.map(f=>f.solvedAt),words.map((_,i)=>i<count?i+1:0))
+    }
+  }
 })

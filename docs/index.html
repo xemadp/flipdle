@@ -15,6 +15,20 @@
 <button id="double" role="switch" aria-checked="false">دوتایی<span></span></button>
 </nav>
 <div class="meta"><span id="date"></span><button hidden id="new">↻ بازی جدید</button></div>
+<article id="results" aria-labelledby="outcome" hidden>
+<div id="resultMode"></div>
+<h2 id="outcome" tabindex="-1"></h2>
+<div class="stats">
+<div>واژه‌های پیدا شده<strong id="found"></strong></div>
+<div>حدس‌های استفاده‌شده<strong id="used"></strong></div>
+</div>
+<div id="breakdown"></div>
+<div id="next">بازی بعدی تا نیمه‌شب تهران <bdi id="timer" dir="ltr"></bdi></div>
+<div class="actions">
+<button id="resultShare">اشتراک نتیجه</button>
+<button id="review" aria-expanded="false">نمایش جدول</button>
+</div>
+</article>
 <div class="boards"><div class="stage"><div class="board"><section>
 <div class="bar"><strong class="side"></strong><span class="count"></span></div>
 <div class="grid"></div>

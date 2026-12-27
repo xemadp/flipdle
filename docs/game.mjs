@@ -53,6 +53,13 @@ export function rows(state,face){
 }
 export const won = (state,answers) => answers.every((answer,i)=>rows(state,i).includes(answer))
 export const done = (state,answers) => state.boards[0].front.length>=limit(state) || won(state,answers)
+export function summary(state,answers){
+  const faces=answers.map((answer,i)=>({
+    answer, solvedAt:rows(state,i).indexOf(answer)+1
+  }))
+  return {faces,solved:faces.filter(f=>f.solvedAt>0).length,
+    used:state.boards[0].front.length,maximum:limit(state)}
+}
 export function flip(state,index=0){
   const board=state.boards[index]
   board.side=1-board.side
