@@ -55,11 +55,11 @@ nav [aria-pressed=true]{color:var(--accent);background:white;box-shadow:0 1px 5p
 .meta{height:34px;color:#68647b;font-size:14px;gap:14px}
 #new{color:var(--accent);background:var(--soft);padding:4px 12px}
 header{height:clamp(48px,6.6svh,68px)}
-:root{--tile:clamp(29px,calc(8svh - 22px),61px)}
+:root{--tile:clamp(29px,calc(8svh - 24px),61px)}
 section{padding:10px 12px;width:calc(var(--tile)*5 + 42px)}
 .bar{margin-bottom:7px}
 .boards{gap:12px}
-.double{--tile:clamp(28px,calc(8svh - 24px),60px)}
+.double{--tile:clamp(28px,calc(6.3svh - 20px),50px)}
 .double section{width:min(calc(var(--tile)*5 + 42px),47vw)}
 .grid{gap:4px}
 i{border-radius:8px}
@@ -74,8 +74,8 @@ small{font-size:10px;left:2px}
  .double .bar{font-size:12px}
  .double strong{padding:4px 6px}
  .double .flip{font-size:14px;gap:4px}
- .double .grid{gap:3px}
- .double i{font-size:clamp(15px,4.7vw,23px);border-radius:6px;border-width:1px;height:min(var(--tile),10vw)}
+ .double .grid{column-gap:4px}
+ .double i{font-size:clamp(15px,4.7vw,23px);border-radius:6px;border-width:1px;height:100%}
  .double small{font-size:9px;left:1px}
  nav button{padding-inline:12px}
 }
@@ -83,7 +83,47 @@ small{font-size:10px;left:2px}
  nav{margin-top:4px}
  .meta{height:30px}
  section{padding-block:6px}
- .grid{row-gap:3px}
+ .grid{row-gap:4px}
  .flip{margin-top:5px}
  #keys div{margin-bottom:4px}
 }
+
+/* Each half of a tile projects out of the central board plane. */
+.dragging .board section,.dragging .grid,.dragging .cube{transform-style:preserve-3d}
+.dragging section.away{visibility:hidden}
+.grid{gap:5px;padding-inline:1px}
+.cube{
+  --depth:calc(var(--tile)*.34);
+  --edge:#b9b8ce;
+  position:relative;height:var(--tile);
+
+}
+.cube[data-mark=active]{--edge:var(--accent)}
+.cube[data-mark=exact]{--edge:#0c6151}
+.cube[data-mark=present]{--edge:#c08421}
+.cube[data-mark=absent]{--edge:#47465e}
+.dragging .cube{transform:rotateX(6deg) rotateY(-5deg)}
+.cube i{
+  height:100%;border-radius:4px;backface-visibility:hidden;
+
+  box-shadow:inset 0 1px 0 #ffffff66,inset 0 -1px 1px #26204720;
+}
+.stage:not(.dragging) .cube i{
+  transform:translate(-1px,-1px);
+  box-shadow:inset 0 1px 0 #ffffff66,1px 1px var(--edge),1.5px 2.5px var(--edge),2px 3px 2px #25223e22;
+}
+.stage:not(.dragging) .cube span{display:none}
+.dragging .cube i{transform:translateZ(var(--depth))}
+.cube i:not(.active){border-width:1px}
+.cube span{
+  position:absolute;display:block;background:var(--edge);
+  backface-visibility:hidden;pointer-events:none;border-radius:2px;
+  box-shadow:inset 0 0 3px #20174033;
+}
+.cube .left,.cube .right{top:0;bottom:0;width:var(--depth)}
+.cube .top,.cube .bottom{left:0;right:0;height:var(--depth)}
+.cube .left{left:0;transform-origin:left;transform:rotateY(-90deg)}
+.cube .right{right:0;transform-origin:right;transform:rotateY(90deg)}
+.cube .top{top:0;transform-origin:top;transform:rotateX(90deg)}
+.cube .bottom{bottom:0;transform-origin:bottom;transform:rotateX(-90deg);background:color-mix(in srgb,var(--edge),#201d38 17%)}
+.double .cube{height:min(var(--tile),9vw)}

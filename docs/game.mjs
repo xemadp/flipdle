@@ -16,7 +16,7 @@ export function pair(n){
   const i = n*37 % pool.length
   return [pool[i],pool[(i+1+Math.floor(n/pool.length)%(pool.length-1))%pool.length]]
 }
-export const limit=7
+export const limit=state=>state.boards.length===2?9:7
 // Adjacent entries are front/back pairs. Double has its own daily draw.
 function draw(count,excluded,random){
   const available=pool.filter(word=>!excluded.includes(word))
@@ -52,7 +52,7 @@ export function rows(state,face){
   return face%2 ? front.map(reverse) : front
 }
 export const won = (state,answers) => answers.every((answer,i)=>rows(state,i).includes(answer))
-export const done = (state,answers) => state.boards[0].front.length>=limit || won(state,answers)
+export const done = (state,answers) => state.boards[0].front.length>=limit(state) || won(state,answers)
 export function flip(state,index=0){
   const board=state.boards[index]
   board.side=1-board.side

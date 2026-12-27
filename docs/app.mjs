@@ -53,12 +53,12 @@ function draw({panels},index){
     panel.inert=!current
     const name=mode.double?'جدول '+fa(index+1):'صفحه'
     panel.querySelector('.side').textContent=(face?'پشت ':'روی ')+name+(guesses.includes(answer)?' ✓':'')
-    panel.querySelector('.count').textContent=fa(guesses.length)+' از '+fa(limit)+' حدس'
+    panel.querySelector('.count').textContent=fa(guesses.length)+' از '+fa(limit(state))+' حدس'
     const button=panel.querySelector('.flip')
     button.querySelector('span').textContent=face?'برگرد به روی صفحه':'برو به پشت صفحه'
     button.setAttribute('aria-label','چرخاندن '+name)
     const grid=panel.querySelector('.grid')
-    grid.replaceChildren()
+    if(grid.childElementCount!==limit(state)*answer.length) grid.replaceChildren()
     return drawGrid(grid,guesses,current?state.draft:reverse(state.draft),answer,finished)
   })
   return colors[side]
@@ -80,12 +80,20 @@ function paintKeys(colors){
 function drawGrid(grid,guesses,draft,answer,finished){
   const colors=new Map()
   const rank=['','absent','present','exact']
-  for(let r=0;r<limit;r++){
+  for(let r=0;r<limit(state);r++){
     const word=guesses[r]
     const active=!finished && r===guesses.length
     const marks=word?score(answer,word).marks:[]
     for(let i=0;i<answer.length;i++){
-      const tile=document.createElement('i')
+      let cube=grid.children[r*answer.length+i]
+      if(!cube){
+        cube=document.createElement('div')
+        cube.className='cube'
+        cube.innerHTML='<i></i><span class="left"></span><span class="right"></span><span class="top"></span><span class="bottom"></span>'
+        grid.append(cube)
+      }
+      const tile=cube.firstElementChild
+      tile.className=''
       tile.textContent=word?.[i] || (active?draft[i]||'':'')
       if(active && i===draft.length) tile.className='active'
       if(word){
@@ -97,7 +105,7 @@ function drawGrid(grid,guesses,draft,answer,finished){
         const best=colors.get(word[i])||''
         if(rank.indexOf(best)<rank.indexOf(mark)) colors.set(word[i],mark)
       }
-      grid.append(tile)
+      cube.dataset.mark=tile.className
     }
   }
   return colors
@@ -141,7 +149,13 @@ function createBoard(stage,index){
   board.append(board.firstElementChild.cloneNode(true))
   const panels=[...board.children]
   let angle=0,drag
-  const rotate=degrees=>{board.style.transform='rotateY('+degrees+'deg)'}
+  function rotate(degrees){
+    board.style.transform='rotateY('+degrees+'deg)'
+    if(drag){
+      const visible=Math.abs(Math.round(degrees/180))%2
+      panels.forEach((panel,face)=>panel.classList.toggle('away',face!==visible))
+    }
+  }
   function turn(direction){
     angle+=direction*180
     flip(state,index)
@@ -157,6 +171,7 @@ function createBoard(stage,index){
     stage.setPointerCapture(e.pointerId)
     drag={id:e.pointerId,x:e.clientX,width:stage.offsetWidth}
     stage.classList.add('dragging')
+    rotate(angle)
   }
   function progress(e){
     return Math.max(-1,Math.min(1,(e.clientX-drag.x)/(drag.width*.7)))

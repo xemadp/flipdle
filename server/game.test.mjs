@@ -104,3 +104,14 @@ test('legacy saves migrate without linking the boards',()=>{
   assert.deepEqual(rows(state,3),['ناراب'])
   assert.notEqual(rows(state,0),rows(state,2))
 })
+test('Double grants nine shared guesses and rejects a tenth',()=>{
+  const state=fresh(true)
+  const four=[...answers,'پرنده','داماد']
+  for(let n=0;n<10;n++){
+    assert.equal(done(state,four),n>=9)
+    flip(state,n%2)
+    for(const c of 'ستاره') play(state,four,c)
+    play(state,four,'Enter')
+  }
+  for(let face=0;face<4;face++) assert.equal(rows(state,face).length,9)
+})
