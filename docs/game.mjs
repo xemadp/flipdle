@@ -32,24 +32,40 @@ export function daily(date,double){
   })
 }
 export const unlimited=(double,previous=[])=>draw(double?4:2,previous,Math.random)
-export const fresh = () => ({side:0,draft:'',guesses:[]})
+export function fresh(double=false){
+  return {draft:'',boards:Array.from({length:double?2:1},()=>({side:0,front:[]}))}
+}
+export function restore(saved,double){
+  if(saved.boards) return saved
+  // Older Double games flipped together, so both front histories were identical.
+  const state=fresh(double)
+  state.draft=saved.draft
+  for(const board of state.boards){
+    board.side=saved.side
+    board.front=[...saved.guesses]
+  }
+  return state
+}
 const reverse = word => [...word].reverse().join('')
-// Keep submitted rows in front order. The draft follows the active keyboard.
-export const rows = (state,side) => side ? state.guesses.map(reverse) : state.guesses
-export const won = (state,answers) => answers.every((answer,i)=>rows(state,i%2).includes(answer))
-export const done = (state,answers) => state.guesses.length>=limit || won(state,answers)
-export function flip(state){
-  state.side=1-state.side
-  state.draft=reverse(state.draft)
+export function rows(state,face){
+  const {front}=state.boards[Math.floor(face/2)]
+  return face%2 ? front.map(reverse) : front
+}
+export const won = (state,answers) => answers.every((answer,i)=>rows(state,i).includes(answer))
+export const done = (state,answers) => state.boards[0].front.length>=limit || won(state,answers)
+export function flip(state,index=0){
+  const board=state.boards[index]
+  board.side=1-board.side
+  if(state.boards.length===1) state.draft=reverse(state.draft)
 }
 export function play(state,answers,key){
   if(done(state,answers)) return
-  const size=answers[state.side].length
+  const size=answers[0].length
   if(key==='Backspace') state.draft=state.draft.slice(0,-1)
   else if(key==='Enter'){
     if(state.draft.length!==size) return 'پنج حرف وارد کن'
     if(!guesses.has(state.draft)) return 'این واژه در واژه‌نامه نیست'
-    state.guesses.push(state.side ? reverse(state.draft) : state.draft)
+    for(const board of state.boards) board.front.push(board.side ? reverse(state.draft) : state.draft)
     state.draft=''
   } else {
     let c

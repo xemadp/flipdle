@@ -15,14 +15,11 @@
 <button id="double" role="switch" aria-checked="false">دوتایی<span></span></button>
 </nav>
 <div class="meta"><span id="date"></span><button hidden id="new">↻ بازی جدید</button></div>
-<div id="stage"><div id="board"><section>
+<div class="boards"><div class="stage"><div class="board"><section>
 <div class="bar"><strong class="side"></strong><span class="count"></span></div>
-<div class="boards">
-<div><div class="label"></div><div class="grid"></div></div>
-<div><div class="label"></div><div class="grid"></div></div>
-</div>
+<div class="grid"></div>
 <button class="flip"><svg viewBox="0 0 24 24"><path d="M3 9a10 10 0 0 1 17-3l1 2m0-6v6h-6M21 15a10 10 0 0 1-17 3l-1-2m0 6v-6h6"/></svg><span></span></button>
-</section></div></div>
+</section></div></div></div>
 <div role="status" id="status"></div>
 <div id="keys"></div>
 </main>
@@ -32,7 +29,7 @@
 <p><b class="exact">✓</b> حرف درست، جای درست</p>
 <p><b class="present">↔</b> حرف درست، جای دیگر</p>
 <p><b class="absent">×</b> این حرف یا تکرارش در واژه نیست</p>
-<p>در حالت دوتایی، هر طرف دو واژه دارد و هر حدس برای هر چهار واژه حساب می‌شود. رنگ سمت راست و چپ هر کلید مربوط به جدول همان سمت است.</p>
+<p>در حالت دوتایی هر جدول را جداگانه بچرخان. حدس تازه در هر دو جدولِ روبه‌رو همان‌طور که نوشته‌ای ثبت می‌شود و در سمت پنهان هر جدول برعکس است. رنگ سمت راست و چپ هر کلید مربوط به جدول همان سمت است.</p>
 <p>بازی روزانه نیمه‌شب به وقت تهران عوض می‌شود. در حالت نامحدود هر وقت خواستی «بازی جدید» را بزن.</p>
 <form method="dialog"><button>بزن بریم</button></form></dialog>
 <script type="module" src="./app.mjs"></script>

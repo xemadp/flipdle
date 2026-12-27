@@ -1,7 +1,7 @@
 import guesses from "../docs/data/guesses.mjs"
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {day,pair,daily,unlimited,pool,fresh,play,rows,flip,done,won} from '../docs/game.mjs'
+import {day,pair,daily,unlimited,pool,fresh,restore,play,rows,flip,done,won} from '../docs/game.mjs'
 import {normalize} from '../docs/words.mjs'
 test('Tehran midnight and unique normalized answers',()=>{
   assert.equal(day(new Date('2026-12-27T20:30Z')),day(new Date('2026-12-27T20:29Z'))+1)
@@ -28,7 +28,7 @@ test('both directions share rows and a solved face stays solved',()=>{
   assert.deepEqual(rows(state,0),['باران','نامسآ'])
   assert.ok(won(state,answers))
   submit(state,'ستاره')
-  assert.equal(state.guesses.length,2)
+  assert.equal(rows(state,0).length,2)
 })
 test('seven shared attempts, including flips',()=>{
   const state=fresh()
@@ -36,7 +36,7 @@ test('seven shared attempts, including flips',()=>{
     submit(state,'ستاره')
     flip(state)
   }
-  assert.equal(state.guesses.length,7)
+  assert.equal(rows(state,0).length,7)
   assert.ok(done(state,answers)&&!won(state,answers))
 })
 
@@ -47,11 +47,11 @@ test('dictionary covers answers and accepts only normalized five-letter entries'
 test('only the entered direction must be a word',()=>{
   const state=fresh()
   assert.ok(submit(state,'نامسآ'))
-  assert.equal(state.guesses.length,0)
+  assert.equal(rows(state,0).length,0)
   assert.equal(state.draft,'نامسآ')
   flip(state)
   assert.equal(play(state,answers,'Enter'),undefined)
-  assert.deepEqual(state.guesses,['نامسآ'])
+  assert.deepEqual(rows(state,0),['نامسآ'])
   assert.deepEqual(rows(state,1),['آسمان'])
 })
 test('daily double is stable and unlimited redraws exclude previous answers',()=>{
@@ -65,14 +65,42 @@ test('daily double is stable and unlimited redraws exclude previous answers',()=
   assert.deepEqual(daily(20814,false),pair(20814))
 })
 test('Double needs all four solutions, with shared rows on each face',()=>{
-  const state=fresh()
+  const state=fresh(true)
   const four=[...answers,'ستاره','پرنده']
   for(const [index,word] of four.entries()){
     assert.equal(done(state,four),false)
     for(const c of word) play(state,four,c)
     play(state,four,'Enter')
     assert.equal(won(state,four),index===3)
-    flip(state)
+    flip(state,Math.floor(index/2))
   }
-  assert.equal(state.guesses.length,4)
+  assert.equal(rows(state,0).length,4)
+})
+test('Double records each guess against the faces visible at submission',()=>{
+  const state=fresh(true)
+  const four=['باران','داماد','پرنده','ستاره']
+  function enter(word){
+    for(const c of word) play(state,four,c)
+    play(state,four,'Enter')
+  }
+  enter('باران')
+  flip(state,0)
+  enter('داماد')
+  assert.deepEqual(rows(state,1),['ناراب','داماد'])
+  assert.deepEqual(rows(state,0),['باران','داماد'])
+  assert.deepEqual(rows(state,2),['باران','داماد'])
+  enter('پرنده')
+  assert.equal(rows(state,0)[2],'هدنرپ')
+  assert.equal(rows(state,2)[2],'پرنده')
+  flip(state,1)
+  enter('ستاره')
+  assert.ok(won(state,four))
+})
+test('legacy saves migrate without linking the boards',()=>{
+  const state=restore({guesses:['باران'],draft:'دا',side:1},true)
+  flip(state,0)
+  assert.equal(state.draft,'دا')
+  assert.deepEqual(state.boards.map(b=>b.side),[0,1])
+  assert.deepEqual(rows(state,3),['ناراب'])
+  assert.notEqual(rows(state,0),rows(state,2))
 })

@@ -1,14 +1,13 @@
-import {day,daily,unlimited,limit,fresh,rows,flip,reverse,won,done,play,score} from './game.mjs'
+import {day,daily,unlimited,limit,fresh,restore,rows,flip,reverse,won,done,play,score} from './game.mjs'
 const $ = s=>document.querySelector(s)
 const fa = n=>n.toLocaleString('fa-IR')
 const symbols={exact:'✓',present:'↔',absent:'×'}
 const blocks={exact:'🟩',present:'🟨',absent:'⬜'}
 const keys=new Map()
-const board=$('#board'), stage=$('#stage')
-board.append(board.firstElementChild.cloneNode(true))
-const panels=[...board.children]
-let today,answers,state,angle=0,drag
-const rotate = degrees => {board.style.transform='rotateY('+degrees+'deg)'}
+let today,answers,state
+const stages=$('.boards')
+stages.append(stages.firstElementChild.cloneNode(true))
+const views=[...stages.children].map(createBoard)
 function load(key){
   try {return JSON.parse(localStorage.getItem(key))} catch {return null}
 }
@@ -24,9 +23,8 @@ function reset(restart=false){
     ? restart || !saved ? unlimited(mode.double,saved?.answers) : saved.answers
     : daily(today,mode.double)
   const resume=!restart && saved?.puzzle===answers.join('|') && (mode.free || saved.today===today)
-  state=resume?saved.state:fresh()
-  angle=180*state.side
-  rotate(angle)
+  state=resume?restore(saved.state,mode.double):fresh(mode.double)
+  views.forEach((view,index)=>view.reset(state.boards[index]))
   document.body.classList.toggle('double',mode.double)
   $('#double').setAttribute('aria-checked',mode.double)
   $('#daily').setAttribute('aria-pressed',!mode.free)
@@ -44,24 +42,28 @@ for(const button of document.querySelectorAll('nav button,#new')){
     reset(button.id==='new')
   }
 }
-function draw(panel,side){
-  const current=side===state.side
-  const guesses=rows(state,side)
-  const draft=current?state.draft:reverse(state.draft)
+function draw({panels},index){
+  const side=state.boards[index].side
   const finished=done(state,answers)
-  panel.inert=!current
-  panel.querySelector('.side').textContent=(side?'پشت صفحه':'روی صفحه')+(!mode.double && guesses.includes(answers[side])?' ✓':'')
-  panel.querySelector('.count').textContent=fa(guesses.length)+' از '+fa(limit)+' حدس'
-  panel.querySelector('.flip span').textContent=side?'برگرد به روی صفحه':'برو به پشت صفحه'
-  const colors=[]
-  for(const [index,grid] of panel.querySelectorAll('.grid').entries()){
+  const colors=panels.map((panel,face)=>{
+    const current=face===side
+    const id=2*index+face
+    const guesses=rows(state,id)
+    const answer=answers[id]
+    panel.inert=!current
+    const name=mode.double?'جدول '+fa(index+1):'صفحه'
+    panel.querySelector('.side').textContent=(face?'پشت ':'روی ')+name+(guesses.includes(answer)?' ✓':'')
+    panel.querySelector('.count').textContent=fa(guesses.length)+' از '+fa(limit)+' حدس'
+    const button=panel.querySelector('.flip')
+    button.querySelector('span').textContent=face?'برگرد به روی صفحه':'برو به پشت صفحه'
+    button.setAttribute('aria-label','چرخاندن '+name)
+    const grid=panel.querySelector('.grid')
     grid.replaceChildren()
-    const answer=answers[side+2*index]
-    if(!answer) continue
-    grid.previousElementSibling.textContent='جدول '+fa(index+1)+(guesses.includes(answer)?' ✓':'')
-    colors.push(drawGrid(grid,guesses,draft,answer,finished))
-  }
-  if(!current) return
+    return drawGrid(grid,guesses,current?state.draft:reverse(state.draft),answer,finished)
+  })
+  return colors[side]
+}
+function paintKeys(colors){
   const palette={exact:'#148066',present:'#ffcb60',absent:'#68687d'}
   for(const [letter,btn] of keys){
     const [right,left]=colors.map(map=>map.get(letter))
@@ -101,9 +103,9 @@ function drawGrid(grid,guesses,draft,answer,finished){
   return colors
 }
 function render(message){
-  document.body.classList.toggle('back',!!state.side)
-  panels.forEach(draw)
-  const solved=answers.filter((answer,i)=>rows(state,i%2).includes(answer)).length
+  document.body.classList.toggle('back',state.boards.every(board=>board.side===1))
+  paintKeys(views.slice(0,state.boards.length).map(draw))
+  const solved=answers.filter((answer,i)=>rows(state,i).includes(answer)).length
   const reveal=side=>answers.filter((_,i)=>i%2===side).join('، ')
   $('#status').textContent=message || (won(state,answers)?'آفرین! همهٔ واژه‌ها را پیدا کردی':
     done(state,answers)?'رو: '+reveal(0)+' · پشت: '+reveal(1):
@@ -134,40 +136,54 @@ document.addEventListener('keydown',e=>{
     input(e.key)
   }
 })
-function turn(direction){
-  angle+=direction*180
-  flip(state)
-  rotate(angle)
-  render()
+function createBoard(stage,index){
+  const board=stage.querySelector('.board')
+  board.append(board.firstElementChild.cloneNode(true))
+  const panels=[...board.children]
+  let angle=0,drag
+  const rotate=degrees=>{board.style.transform='rotateY('+degrees+'deg)'}
+  function turn(direction){
+    angle+=direction*180
+    flip(state,index)
+    rotate(angle)
+    render()
+  }
+  for(const panel of panels){
+    const button=panel.querySelector('.flip')
+    button.onclick=()=>{button.blur();if(!drag) turn(state.boards[index].side?-1:1)}
+  }
+  stage.onpointerdown=e=>{
+    if(!e.isPrimary || e.button!==0 || e.target.closest('button')) return
+    stage.setPointerCapture(e.pointerId)
+    drag={id:e.pointerId,x:e.clientX,width:stage.offsetWidth}
+    stage.classList.add('dragging')
+  }
+  function progress(e){
+    return Math.max(-1,Math.min(1,(e.clientX-drag.x)/(drag.width*.7)))
+  }
+  stage.onpointermove=e=>{
+    if(drag?.id===e.pointerId) rotate(angle+180*progress(e))
+  }
+  function release(e){
+    if(drag?.id!==e.pointerId) return
+    const distance=e.type==='pointerup'?progress(e):0
+    drag=null
+    stage.classList.remove('dragging')
+    if(Math.abs(distance)>=.5) turn(Math.sign(distance))
+    else rotate(angle)
+  }
+  stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=release
+  return {panels,reset(model){
+    drag=null
+    stage.classList.remove('dragging')
+    stage.hidden=!model
+    angle=180*(model?.side||0)
+    rotate(angle)
+  }}
 }
-for(const panel of panels){
-  const button=panel.querySelector('.flip')
-  button.onclick=()=>{button.blur();if(!drag) turn(state.side?-1:1)}
-}
-stage.onpointerdown=e=>{
-  if(!e.isPrimary || e.button!==0 || e.target.closest('button')) return
-  stage.setPointerCapture(e.pointerId)
-  drag={id:e.pointerId,x:e.clientX,width:stage.offsetWidth}
-  stage.classList.add('dragging')
-}
-function progress(e){
-  return Math.max(-1,Math.min(1,(e.clientX-drag.x)/(drag.width*.7)))
-}
-stage.onpointermove=e=>{
-  if(drag?.id===e.pointerId) rotate(angle+180*progress(e))
-}
-function release(e){
-  if(drag?.id!==e.pointerId) return
-  const distance=e.type==='pointerup'?progress(e):0
-  drag=null
-  stage.classList.remove('dragging')
-  if(Math.abs(distance)>=.5) turn(Math.sign(distance))
-  else rotate(angle)
-}
-stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=release
 $('#help').onclick=()=>$('dialog').showModal()
 $('#share').onclick=async()=>{
-  const results=answers.map((answer,i)=>(i%2?'پشت':'رو')+(mode.double?' '+fa(1+Math.floor(i/2)):'')+'\n'+rows(state,i%2).map(g=>score(answer,g).marks.map(m=>blocks[m]).join('')).join('\n'))
+  const results=answers.map((answer,i)=>(i%2?'پشت':'رو')+(mode.double?' '+fa(1+Math.floor(i/2)):'')+'\n'+rows(state,i).map(g=>score(answer,g).marks.map(m=>blocks[m]).join('')).join('\n'))
   const text=['فلیپدل '+$('#date').textContent+(mode.double?' دوتایی':''),...results,location.href].join('\n')
   try {await navigator.clipboard.writeText(text);render('نتیجه کپی شد')}
   catch {prompt('نتیجه را کپی کن',text)}
