@@ -16,14 +16,13 @@ The builder normalizes the first tab-separated column with the same rules as the
 
 ## Connect locally
 
-Use Node.js 22 or newer. No packages are required. From the repository root, run the tests and optionally register the server with Codex.
+Use Node.js 22 or newer. No packages are required. From the repository root, run the tests.
 
 ```sh
 node --test server/*.test.mjs
-codex mcp add flipdle -- node "$PWD/server/main.mjs"
 ```
 
-Other MCP clients can launch `node` with the absolute path to [main.mjs](server/main.mjs) as its sole argument over stdio. The server waits for JSON-RPC input. It has no HTTP endpoint.
+MCP clients can launch `node` with the absolute path to [main.mjs](server/main.mjs) as its sole argument over stdio. The server waits for JSON-RPC input. It has no HTTP endpoint.
 
 ## Tools
 
