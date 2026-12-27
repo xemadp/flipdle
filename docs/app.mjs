@@ -10,7 +10,7 @@ function reset(){
   answers=pair(today)
   state=fresh()
   try {
-    const saved=JSON.parse(localStorage.getItem('flipdle-v1'))
+    const saved=JSON.parse(localStorage.getItem('flipdle-v2'))
     if(saved?.today===today) state=saved.state
   } catch {}
   $('#date').textContent=new Date().toLocaleDateString('fa-IR',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Tehran'})
@@ -32,7 +32,7 @@ function render(message){
     const word=face.guesses[r]
     const active=!finished && r===face.guesses.length
     const marks=word?score(answer,word).marks:[]
-    for(let i=0;i<4;i++){
+    for(let i=0;i<answer.length;i++){
       const tile=document.createElement('i')
       tile.textContent=word?.[i] || (active?face.draft[i]||'':'')
       if(active && i===face.draft.length) tile.className='active'
@@ -50,7 +50,7 @@ function render(message){
   }
   const both=faces.every((f,i)=>won(f,answers[i]))
   $('#status').textContent=message || (both?'آفرین! هر دو واژه را پیدا کردی':won(face,answer)?'درست بود! طرف دیگر را ببین':finished?'واژهٔ این طرف «'+answer+'» بود':'')
-  try {localStorage.setItem('flipdle-v1',JSON.stringify({today,state}))} catch {}
+  try {localStorage.setItem('flipdle-v2',JSON.stringify({today,state}))} catch {}
 }
 function input(key){
   if(day()!==today) return reset()

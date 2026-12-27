@@ -1,7 +1,7 @@
 import {normalize,score} from './words.mjs'
 
-// Handwritten starter pool. Any four supported letters are allowed as a guess.
-export const pool = `کتاب خانه مداد انار دریا بهار بازی خورش درخت زمین زمان امید شبنم پارک برفک جنگل سبزی لیمو سیبک گردو چادر شانه جاده کلاه آواز برگه نرگس گلاب سنگر نامه پنیر قایق بارش چراغ خنده خواب خروس گربه سایه ماهی چشمه ترنج ریشه نگاه کوچه مادر گلیم پرتو کلید ساعت شادی ساحل آبان آرام گوجه سیاه سفید دانش کاغذ کباب شیشه رمان کمان کاسه جارو لباس گلشن مرمر بستر فندق کویر آینه روزی کندو کوهی روشن دنیا کلاغ پلنگ دفتر خمیر قاشق بلند مردم آرزو`.split(' ')
+// Handwritten starter pool. Any five supported letters are allowed as a guess.
+export const pool = `آسمان باران پنجره ستاره خوراک ایران لبخند زنبور گلدان دیوار کبوتر پرنده چمدان میدان ماشین روباه باغچه پاییز انجیر گلابی زیتون گرداب برادر خواهر ناهار بشقاب چراغک صابون مدرسه دندان داماد پیمان پرواز بیمار پزشکی بیدار آرامش نوشتن دیدار شنیدن ابرها جنگجو مرداد خرداد اسفند آفتاب بستنی شکلات شلوار روسری زنجیر کارگر شناگر تاریک برفاب آبیار تابلو رادیو فرشته آژانس نارنج بادام چنگال آواره کاغذی باریک آتشین طوفان تپیدن ستایش پلکان پارچه نعناع پرگار ماهور گنجشک جزیره شنزار آویشن نارون سرخوش آبشار فولاد معمار نواری چشمان فرهنگ یاقوت`.split(' ')
 
 export function day(date=new Date()){
   const parts = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date)
@@ -19,13 +19,13 @@ export function play(face,answer,key){
   if(done(face,answer)) return
   if(key==='Backspace') face.draft=face.draft.slice(0,-1)
   else if(key==='Enter'){
-    if(face.draft.length!==4) return 'چهار حرف وارد کن'
+    if(face.draft.length!==answer.length) return 'پنج حرف وارد کن'
     face.guesses.push(face.draft)
     face.draft=''
   } else {
     let c
     try { c=normalize(key) } catch {return 'با صفحه‌کلید فارسی بنویس'}
-    if(c.length===1 && face.draft.length<4) face.draft+=c
+    if(c.length===1 && face.draft.length<answer.length) face.draft+=c
   }
 }
 export {score}

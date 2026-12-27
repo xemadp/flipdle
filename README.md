@@ -6,11 +6,11 @@ Flipdle is a daily Persian word puzzle in development. Solve the front word, fli
 
 Run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and open http://127.0.0.1:8000/. The browser needs no MCP connection or build step.
 
-Each face has five guesses. Flip freely, even halfway through typing. Progress stays in this browser until midnight in Tehran. The initial version accepts any four supported Persian letters. Answers come from a handwritten pool. Sharing copies only the score patterns and page URL.
+Each face has five guesses. Flip freely, even halfway through typing. Progress stays in this browser until midnight in Tehran. The initial version accepts any five supported Persian letters. Answers come from a handwritten pool. Sharing copies only the score patterns and page URL.
 
-نمونهٔ بازی با پاسخ‌های «کتاب» و «خانه»
+نمونهٔ بازی با پاسخ‌های «باران» و «آسمان»
 
-روی صفحه «مداد» را حدس بزن و بعد «کتاب» را وارد کن. صفحه را برگردان و «خانه» را ثبت کن. با دو حدس در رو و یک حدس در پشت برنده شدی.
+روی صفحه «ستاره» را حدس بزن و بعد «باران» را وارد کن. صفحه را برگردان و «آسمان» را ثبت کن. با دو حدس در رو و یک حدس در پشت برنده شدی.
 
 ## Connect locally
 
