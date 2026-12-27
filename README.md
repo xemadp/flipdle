@@ -6,7 +6,7 @@ Flipdle is a daily Persian word puzzle in development. Each guess scores against
 
 Run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and open http://127.0.0.1:8000/. The browser needs no MCP connection or build step.
 
-Both faces share five guesses. Drag horizontally past the halfway point of the rotation and release to flip, or use the button. A guess entered on either face appears reversed on the other, even if the reversal is meaningless. Progress stays in this browser until midnight in Tehran. Only the submitted face must contain a dictionary word. Daily answers come from a curated subset. Sharing copies only the score patterns and page URL.
+All boards share seven guesses. Drag horizontally past the halfway point of the rotation and release to flip, or use the button. A guess entered on either face appears reversed on the other, even if the reversal is meaningless. Each mode saves progress separately in the browser. Daily puzzles change at midnight in Tehran. Unlimited puzzles stay until you select بازی جدید. Toggle دوتایی in either mode to solve four answers on two side-by-side boards. Each half of a split key shows feedback for the board on that side. Only the submitted face must contain a dictionary word. Daily answers come from a curated subset. Sharing copies only the score patterns and page URL.
 
 نمونهٔ بازی با پاسخ‌های «باران» و «آسمان»
 

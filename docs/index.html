@@ -10,22 +10,30 @@
 <button id="share" aria-label="اشتراک نتیجه"><svg viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 13v7h16v-7"/></svg></button>
 </header>
 <main>
-<div id="date"></div>
+<nav aria-label="حالت بازی">
+<div class="modes"><button id="daily">روزانه</button><button id="unlimited">نامحدود</button></div>
+<button id="double" role="switch" aria-checked="false">دوتایی<span></span></button>
+</nav>
+<div class="meta"><span id="date"></span><button hidden id="new">↻ بازی جدید</button></div>
 <div id="stage"><div id="board"><section>
 <div class="bar"><strong class="side"></strong><span class="count"></span></div>
-<div class="grid"></div>
+<div class="boards">
+<div><div class="label"></div><div class="grid"></div></div>
+<div><div class="label"></div><div class="grid"></div></div>
+</div>
 <button class="flip"><svg viewBox="0 0 24 24"><path d="M3 9a10 10 0 0 1 17-3l1 2m0-6v6h-6M21 15a10 10 0 0 1-17 3l-1-2m0 6v-6h6"/></svg><span></span></button>
 </section></div></div>
 <div role="status" id="status"></div>
 <div id="keys"></div>
 </main>
-<dialog><h2>دو رو، دو واژه</h2>
-<p>در هر طرف صفحه یک واژهٔ پنج‌حرفی پنهان است. برای پیدا کردن هر دو واژه پنج حدس مشترک داری. هر حدس در طرف دیگر برعکس خوانده می‌شود. مثلاً «باران» در پشت صفحه «ناراب» می‌شود. لازم نیست حروف برعکس واژهٔ معناداری بسازند.</p>
+<dialog><h2>راهنمای فلیپدل</h2>
+<p>برای پیدا کردن همهٔ واژه‌های پنج‌حرفی هفت حدس مشترک داری. هر حدس در طرف دیگر برعکس خوانده می‌شود. مثلاً «باران» در پشت صفحه «ناراب» می‌شود. لازم نیست حروف برعکس واژهٔ معناداری بسازند.</p>
 <p>صفحه را به چپ یا راست بکش یا دکمهٔ چرخش را بزن.</p>
 <p><b class="exact">✓</b> حرف درست، جای درست</p>
 <p><b class="present">↔</b> حرف درست، جای دیگر</p>
 <p><b class="absent">×</b> این حرف یا تکرارش در واژه نیست</p>
-<p>برای برد هر دو واژه را پیدا کن. بازی تازه هر شب ساعت ۱۲ به وقت تهران شروع می‌شود.</p>
+<p>در حالت دوتایی، هر طرف دو واژه دارد و هر حدس برای هر چهار واژه حساب می‌شود. رنگ سمت راست و چپ هر کلید مربوط به جدول همان سمت است.</p>
+<p>بازی روزانه نیمه‌شب به وقت تهران عوض می‌شود. در حالت نامحدود هر وقت خواستی «بازی جدید» را بزن.</p>
 <form method="dialog"><button>بزن بریم</button></form></dialog>
 <script type="module" src="./app.mjs"></script>
 </html>

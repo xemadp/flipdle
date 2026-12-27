@@ -16,12 +16,28 @@ export function pair(n){
   const i = n*37 % pool.length
   return [pool[i],pool[(i+1+Math.floor(n/pool.length)%(pool.length-1))%pool.length]]
 }
+export const limit=7
+// Adjacent entries are front/back pairs. Double has its own daily draw.
+function draw(count,excluded,random){
+  const available=pool.filter(word=>!excluded.includes(word))
+  return Array.from({length:count},()=>available.splice(Math.floor(random()*available.length),1)[0])
+}
+export function daily(date,double){
+  const single=pair(date)
+  if(!double) return single
+  let seed=date
+  return draw(4,single,()=>{
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    return seed/4294967296
+  })
+}
+export const unlimited=(double,previous=[])=>draw(double?4:2,previous,Math.random)
 export const fresh = () => ({side:0,draft:'',guesses:[]})
 const reverse = word => [...word].reverse().join('')
 // Keep submitted rows in front order. The draft follows the active keyboard.
 export const rows = (state,side) => side ? state.guesses.map(reverse) : state.guesses
-export const won = (state,answers) => answers.every((answer,i)=>rows(state,i).includes(answer))
-export const done = (state,answers) => state.guesses.length>=5 || won(state,answers)
+export const won = (state,answers) => answers.every((answer,i)=>rows(state,i%2).includes(answer))
+export const done = (state,answers) => state.guesses.length>=limit || won(state,answers)
 export function flip(state){
   state.side=1-state.side
   state.draft=reverse(state.draft)
