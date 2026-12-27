@@ -11,6 +11,8 @@ export function day(date=new Date()){
   return Date.UTC(+year,month-1,+day)/86400000
 }
 export function pair(n){
+  // One shared random redraw for 2026-12-27 in Tehran.
+  if(n===20814) return ["باغچه","آویشن"]
   const i = n*37 % pool.length
   return [pool[i],pool[(i+1+Math.floor(n/pool.length)%(pool.length-1))%pool.length]]
 }

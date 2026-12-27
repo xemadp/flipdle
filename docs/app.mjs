@@ -15,7 +15,7 @@ function reset(){
   state=fresh()
   try {
     const saved=JSON.parse(localStorage.getItem('flipdle-v3'))
-    if(saved?.today===today) state=saved.state
+    if(saved?.today===today && saved.puzzle===answers.join('|')) state=saved.state
   } catch {}
   angle=180*state.side
   rotate(angle)
@@ -64,7 +64,7 @@ function render(message){
     done(state,answers)?'رو: '+answers[0]+' · پشت: '+answers[1]:
     solved[state.side]?'درست بود! طرف دیگر را ببین':
     solved[1-state.side]?'واژهٔ طرف دیگر پیدا شد!':'')
-  try {localStorage.setItem('flipdle-v3',JSON.stringify({today,state}))} catch {}
+  try {localStorage.setItem('flipdle-v3',JSON.stringify({today,puzzle:answers.join('|'),state}))} catch {}
 }
 function input(key){
   if(day()!==today) return reset()
