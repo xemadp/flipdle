@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فلیپدل | بازی روزانهٔ واژه‌ها</title>
+<link rel="stylesheet" href="./style.css">
+<header>
+<button id="help" aria-label="راهنما">؟</button>
+<h1><span>ف</span> فلیپدل</h1>
+<button id="share" aria-label="اشتراک نتیجه"><svg viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 13v7h16v-7"/></svg></button>
+</header>
+<main>
+<div id="date"></div>
+<section>
+<div class="bar"><strong id="side"></strong><span id="count"></span></div>
+<div id="grid"></div>
+<button id="flip"><svg viewBox="0 0 24 24"><path d="M3 9a10 10 0 0 1 17-3l1 2m0-6v6h-6M21 15a10 10 0 0 1-17 3l-1-2m0 6v-6h6"/></svg><span></span></button>
+</section>
+<div role="status" id="status"></div>
+<div id="keys"></div>
+</main>
+<dialog><h2>دو رو، دو واژه</h2>
+<p>در هر طرف صفحه یک واژهٔ چهارحرفی پنهان است. برای هر واژه پنج فرصت داری. هر وقت خواستی صفحه را برگردان. حدس‌ها و حروف هر طرف جدا می‌مانند.</p>
+<p><b class="exact">✓</b> حرف درست، جای درست</p>
+<p><b class="present">↔</b> حرف درست، جای دیگر</p>
+<p><b class="absent">×</b> این حرف یا تکرارش در واژه نیست</p>
+<p>برای برد هر دو واژه را پیدا کن. بازی تازه هر شب ساعت ۱۲ به وقت تهران شروع می‌شود.</p>
+<form method="dialog"><button>بزن بریم</button></form></dialog>
+<script type="module" src="./app.mjs"></script>
+</html>
