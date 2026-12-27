@@ -1,16 +1,16 @@
 # Flipdle | فلیپدل
 
-Flipdle is a daily Persian word puzzle in development. Solve the front word, flip the board, then solve the back word. Both faces read right to left. The planned static game will live at https://xemadp.github.io/flipdle/. The local Model Context Protocol server lets development tools try word rules independently of the browser.
+Flipdle is a daily Persian word puzzle in development. Each guess scores against two answers, once in each direction. Both faces read right to left. The game is live at https://xemadp.github.io/flipdle/. The local Model Context Protocol server lets development tools try word rules independently of the browser.
 
 ## Play locally
 
 Run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and open http://127.0.0.1:8000/. The browser needs no MCP connection or build step.
 
-Each face has five guesses. Flip freely, even halfway through typing. Progress stays in this browser until midnight in Tehran. The initial version accepts any five supported Persian letters. Answers come from a handwritten pool. Sharing copies only the score patterns and page URL.
+Both faces share five guesses. Drag horizontally past the halfway point of the rotation and release to flip, or use the button. A guess entered on either face appears reversed on the other, even if the reversal is meaningless. Progress stays in this browser until midnight in Tehran. The initial version accepts any five supported Persian letters. Answers come from a handwritten pool. Sharing copies only the score patterns and page URL.
 
 نمونهٔ بازی با پاسخ‌های «باران» و «آسمان»
 
-روی صفحه «ستاره» را حدس بزن و بعد «باران» را وارد کن. صفحه را برگردان و «آسمان» را ثبت کن. با دو حدس در رو و یک حدس در پشت برنده شدی.
+روی صفحه «باران» را ثبت کن. صفحه را برگردان تا «ناراب» را ببینی. حالا «آسمان» را ثبت کن. با دو حدس مشترک برنده شدی.
 
 ## Connect locally
 

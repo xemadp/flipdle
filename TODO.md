@@ -12,7 +12,7 @@
 - [ ] Curate separate answer and guess lists with documented reuse rights. Check for normalized duplicates and require every answer to be a valid guess.
 
 ## 03 · Static game
-- [x] Add a board flip control. Preserve each face’s guesses and feedback when switching sides. Keep Persian letters in reading order and require both answers for a win.
+- [x] Add a board flip control. Reverse each shared guess on the opposite face and score both. Drag to rotate and snap to either face. Keep Persian letters in reading order and require both answers for a win.
 - [x] Build a mobile-first Persian interface with lang=fa and dir=rtl. Support touch and physical keyboards, deletion and submission.
 - [x] Reuse the [word rules](docs/words.mjs) in the browser. Show letter feedback with text or symbols as well as color.
 - [x] Test a win, loss, invalid guess, repeated letters and flip behavior on mobile and desktop. Verify the first letter appears on the right.

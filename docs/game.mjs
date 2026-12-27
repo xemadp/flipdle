@@ -12,20 +12,28 @@ export function pair(n){
   const i = n*37 % pool.length
   return [pool[i],pool[(i+1+Math.floor(n/pool.length)%(pool.length-1))%pool.length]]
 }
-export const fresh = () => ({side:0,faces:[0,1].map(()=>({draft:'',guesses:[]}))})
-export const won = (face,answer) => face.guesses.includes(answer)
-export const done = (face,answer) => won(face,answer)||face.guesses.length>=5
-export function play(face,answer,key){
-  if(done(face,answer)) return
-  if(key==='Backspace') face.draft=face.draft.slice(0,-1)
+export const fresh = () => ({side:0,draft:'',guesses:[]})
+const reverse = word => [...word].reverse().join('')
+// Keep submitted rows in front order. The draft follows the active keyboard.
+export const rows = (state,side) => side ? state.guesses.map(reverse) : state.guesses
+export const won = (state,answers) => answers.every((answer,i)=>rows(state,i).includes(answer))
+export const done = (state,answers) => state.guesses.length>=5 || won(state,answers)
+export function flip(state){
+  state.side=1-state.side
+  state.draft=reverse(state.draft)
+}
+export function play(state,answers,key){
+  if(done(state,answers)) return
+  const size=answers[state.side].length
+  if(key==='Backspace') state.draft=state.draft.slice(0,-1)
   else if(key==='Enter'){
-    if(face.draft.length!==answer.length) return 'پنج حرف وارد کن'
-    face.guesses.push(face.draft)
-    face.draft=''
+    if(state.draft.length!==size) return 'پنج حرف وارد کن'
+    state.guesses.push(state.side ? reverse(state.draft) : state.draft)
+    state.draft=''
   } else {
     let c
     try { c=normalize(key) } catch {return 'با صفحه‌کلید فارسی بنویس'}
-    if(c.length===1 && face.draft.length<answer.length) face.draft+=c
+    if(c.length===1 && state.draft.length<size) state.draft+=c
   }
 }
-export {score}
+export {score,reverse}
