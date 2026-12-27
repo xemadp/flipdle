@@ -8,10 +8,6 @@ Run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and open htt
 
 Single gives seven guesses. Double gives nine shared guesses. Drag horizontally past the halfway point of the rotation and release to flip, or use the button. A guess entered on either face appears reversed on the other, even if the reversal is meaningless. Each mode saves progress separately in the browser. Daily puzzles change at midnight in Tehran. Unlimited puzzles stay until you select بازی جدید. Toggle دوتایی in either mode to solve four answers on two side-by-side boards. Flip each board independently. Each new guess appears as typed on both visible faces and reversed on both hidden faces. Each half of a split key shows feedback for the board on that side. Only the submitted face must contain a dictionary word. Daily answers come from a curated subset. Sharing copies only the score patterns and page URL.
 
-نمونهٔ بازی با پاسخ‌های «باران» و «آسمان»
-
-روی صفحه «باران» را ثبت کن. صفحه را برگردان تا «ناراب» را ببینی. حالا «آسمان» را ثبت کن. با دو حدس مشترک برنده شدی.
-
 ## Five-letter dictionary
 
 Place [Hazm](https://github.com/roshan-research/hazm) words.dat in the repository root and run `node _tools/build-dictionary.mjs`, then `node --test server/*.test.mjs`. The source stays local. The generated [guess set](docs/data/guesses.mjs) ships with the [Hazm license](docs/data/HAZM-LICENSE.txt).
