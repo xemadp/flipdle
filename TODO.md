@@ -19,5 +19,5 @@
 
 ## 04 · GitHub Pages
 - [x] Prepare a static artifact containing only game assets and browser modules. Use relative URLs and test under /flipdle/ without a running MCP server.
-- [ ] Configure Pages for xemadp/flipdle and deploy the tested artifact from master.
-- [ ] Open the [published path](https://xemadp.github.io/flipdle/), refresh and finish a round. Check for missing assets and console errors.
+- [x] Configure Pages for xemadp/flipdle and deploy the tested artifact from master.
+- [x] Open the [published path](https://xemadp.github.io/flipdle/), refresh and finish a round. Check for missing assets and console errors.
