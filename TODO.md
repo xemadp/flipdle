@@ -1,7 +1,7 @@
 # Flipdle development plan
 
 ## 01 · Local development tools
-- [x] Set up the ICM workspace and link checker.
+- [x] Set up the link checker.
 - [x] Implement and [test](server/check.md) both [MCP tools](README.md) over stdio.
 - [ ] Verify discovery and one Persian call in a real MCP client.
 
@@ -9,7 +9,7 @@
 - [x] Select two distinct Persian answers per day. Define the daily reset time and test the date boundary.
 - [x] Decide word length, whether attempts are shared and when players can flip. Write a complete sample round in Persian.
 - [ ] Review آ, hamza forms, diacritics and half-spaces against sample words. Add tests for accepted and rejected spellings.
-- [ ] Curate separate answer and guess lists with documented reuse rights. Check for normalized duplicates and require every answer to be a valid guess.
+- [x] Curate separate answer and guess lists with documented reuse rights. Check for normalized duplicates and require every answer to be a valid guess.
 
 ## 03 · Static game
 - [x] Add a board flip control. Reverse each shared guess on the opposite face and score both. Drag to rotate and snap to either face. Keep Persian letters in reading order and require both answers for a win.

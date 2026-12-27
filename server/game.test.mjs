@@ -1,3 +1,4 @@
+import guesses from "../docs/data/guesses.mjs"
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {day,pair,pool,fresh,play,rows,flip,done,won} from '../docs/game.mjs'
@@ -37,4 +38,19 @@ test('five shared attempts, including flips',()=>{
   }
   assert.equal(state.guesses.length,5)
   assert.ok(done(state,answers)&&!won(state,answers))
+})
+
+test('dictionary covers answers and accepts only normalized five-letter entries',()=>{
+  assert.ok(pool.every(word=>guesses.has(word)))
+  for(const word of guesses) assert.ok(word.length===5 && normalize(word)===word)
+})
+test('only the entered direction must be a word',()=>{
+  const state=fresh()
+  assert.ok(submit(state,'نامسآ'))
+  assert.equal(state.guesses.length,0)
+  assert.equal(state.draft,'نامسآ')
+  flip(state)
+  assert.equal(play(state,answers,'Enter'),undefined)
+  assert.deepEqual(state.guesses,['نامسآ'])
+  assert.deepEqual(rows(state,1),['آسمان'])
 })

@@ -1,6 +1,8 @@
 import {normalize,score} from './words.mjs'
 
-// Handwritten starter pool. Any five supported letters are allowed as a guess.
+import guesses from './data/guesses.mjs'
+
+// Curated daily answers are a subset of the broader guess dictionary.
 export const pool = `آسمان باران پنجره ستاره خوراک ایران لبخند زنبور گلدان دیوار کبوتر پرنده چمدان میدان ماشین روباه باغچه پاییز انجیر گلابی زیتون گرداب برادر خواهر ناهار بشقاب چراغک صابون مدرسه دندان داماد پیمان پرواز بیمار پزشکی بیدار آرامش نوشتن دیدار شنیدن ابرها جنگجو مرداد خرداد اسفند آفتاب بستنی شکلات شلوار روسری زنجیر کارگر شناگر تاریک برفاب آبیار تابلو رادیو فرشته آژانس نارنج بادام چنگال آواره کاغذی باریک آتشین طوفان تپیدن ستایش پلکان پارچه نعناع پرگار ماهور گنجشک جزیره شنزار آویشن نارون سرخوش آبشار فولاد معمار نواری چشمان فرهنگ یاقوت`.split(' ')
 
 export function day(date=new Date()){
@@ -28,6 +30,7 @@ export function play(state,answers,key){
   if(key==='Backspace') state.draft=state.draft.slice(0,-1)
   else if(key==='Enter'){
     if(state.draft.length!==size) return 'پنج حرف وارد کن'
+    if(!guesses.has(state.draft)) return 'این واژه در واژه‌نامه نیست'
     state.guesses.push(state.side ? reverse(state.draft) : state.draft)
     state.draft=''
   } else {
