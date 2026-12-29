@@ -1,0 +1,8 @@
+Persian Words Frequency Database
+Source: https://github.com/behnam/persian-words-frequency
+Copyright 2012 Behnam Esfahbod
+Licensed under Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+License text: https://creativecommons.org/licenses/by-sa/3.0/
+
+The generated frequency-words.mjs is derived from the Persian Wikipedia word
+frequency corpus in this database, filtered to words accepted by this game.
