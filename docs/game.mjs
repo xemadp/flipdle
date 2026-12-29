@@ -3,7 +3,9 @@ import {normalize,score} from './words.mjs'
 import guesses from './data/guesses.mjs'
 import frequencyWords from './data/frequency-words.mjs'
 
-// Common five-letter answers ordered by the linked Persian Wikipedia frequency corpus.
+import dailyPool from './data/daily-words.mjs'
+export {dailyPool}
+// Unlimited keeps the broader Wikipedia pool.
 export const pool = frequencyWords
 
 export function day(date=new Date()){
@@ -11,33 +13,43 @@ export function day(date=new Date()){
   const {year,month,day} = Object.fromEntries(parts.map(p=>[p.type,p.value]))
   return Date.UTC(+year,month-1,+day)/86400000
 }
-export function pair(n){
-  // Keep the already published puzzle unchanged.
-  if(n===20816) return ["باغچه","آویشن"]
-  // Draw from the commonest half, with deterministic rotation for variety.
-  const size = Math.min(256, pool.length)
-  const start = (Math.imul(n, 7919) >>> 0) % size
-  const first = start
-  let second = (start + 1 + ((Math.imul(n, 104729) >>> 0) % (size - 1))) % size
-  if (second === first) second = (second + 1) % size
-  return [pool[first], pool[second]]
-}
 export const limit=state=>state.boards.length===2?9:7
-// Adjacent entries are front/back pairs. Double has its own daily draw.
-function draw(count,excluded,random){
-  const available=pool.filter(word=>!excluded.includes(word))
-  return Array.from({length:count},()=>available.splice(Math.floor(random()*available.length),1)[0])
+
+// The same deterministic Fisher-Yates shuffle runs in every browser.
+function shuffle(source,seed){
+  const words=source.slice()
+  for(let i=words.length-1;i>0;i--){
+    seed^=seed<<13
+    seed^=seed>>>17
+    seed^=seed<<5
+    const j=Math.floor((seed>>>0)/4294967296*(i+1))
+    ;[words[i],words[j]]=[words[j],words[i]]
+  }
+  return words
 }
-export function daily(date,double){
-  const single=pair(date)
-  if(!double) return single
-  let seed=date
-  return draw(4,single,()=>{
-    seed=(Math.imul(seed,1664525)+1013904223)>>>0
-    return seed/4294967296
-  })
+const launch=20817 // 2026-12-30 in Tehran
+const perDay=6
+const days=Math.floor(dailyPool.length/perDay)
+const deck=shuffle(dailyPool,182454).slice(0,days*perDay)
+const blockDays=29
+function deal(date){
+  // Preserve the published December 29 puzzles and their existing saves.
+  if(date===launch-1) return ['باغچه','آویشن','بربار','قباله','مهبود','شهیار']
+  const cycle=Math.floor((date-launch)/days)
+  const offset=date-launch-cycle*days
+  // Reshuffle within blocks each cycle so a late answer cannot recur early.
+  const start=offset-offset%blockDays
+  const block=deck.slice(start*perDay,(start+blockDays)*perDay)
+  const shuffled=shuffle(block,0xa316c527^Math.imul(cycle,0x9e3779b9)^start)
+  const index=(offset-start)*perDay
+  return shuffled.slice(index,index+perDay)
 }
-export const unlimited=(double,previous=[])=>draw(double?4:2,previous,Math.random)
+export const pair=date=>deal(date).slice(0,2)
+export const daily=(date,double)=>double?deal(date).slice(2):pair(date)
+export function unlimited(double,previous=[]){
+  const available=pool.filter(word=>!previous.includes(word))
+  return Array.from({length:double?4:2},()=>available.splice(Math.floor(Math.random()*available.length),1)[0])
+}
 export function fresh(double=false){
   return {draft:'',boards:Array.from({length:double?2:1},()=>({side:0,front:[]}))}
 }

@@ -1,0 +1,34 @@
+Flipdle Persian daily answers
+
+The generated daily-words.mjs is an adaptation distributed under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+The game code retains its own license.
+
+Frequency sources and attribution
+
+* Robyn Speer, wordfreq, Persian small list, CC BY-SA 4.0
+  https://github.com/rspeer/wordfreq
+  https://raw.githubusercontent.com/rspeer/wordfreq/master/wordfreq/data/small_fa.msgpack.gz
+  SHA256 bfb503f6b0d6bdddce720ee8154faf1c79d8b0417e6c865643da3b17b7638057
+* Hermit Dave, FrequencyWords, Persian 2018 list from OPUS OpenSubtitles2018,
+  CC BY-SA 4.0. https://github.com/hermitdave/FrequencyWords
+  https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/fa/fa_50k.txt
+  SHA256 96ea178f77022cdb2d358feb75a4fc474754daa224a4beba296ad777a514bdf7
+* Behnam Esfahbod, Persian Wikipedia frequencies, CC BY-SA 3.0
+  See PERSIAN-WIKIPEDIA-LICENSE.txt and the repository's persian-wikipedia.txt.
+* Hazm words.dat, Alireza Nourian, MIT. See HAZM-LICENSE.txt.
+
+Changes and rebuild
+
+Use Python 3 with msgpack. From the repository root with the original Hazm
+words.dat present, download the two raw inputs above and run
+python3 _tools/build-daily.py fa_50k.txt small_fa.msgpack.gz
+
+The builder normalizes frequency keys, keeps five-letter Hazm forms with
+positive counts and selected grammatical tags, and requires wordfreq Zipf
+>= 3.10 plus at least 20 subtitle occurrences. Selected local words can
+instead qualify with 30 Wikipedia occurrences and the same wordfreq minimum.
+It removes selected names, fragments and sensitive entries and deduplicates.
+The frequency sources overlap. Their counts are not added together.
+Run node --test server/*.test.mjs to verify coverage and daily scheduling.
+Changing the pool or the shuffle changes scheduled puzzles and may affect saves.

@@ -1,7 +1,7 @@
 import guesses from "../docs/data/guesses.mjs"
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {day,pair,daily,unlimited,pool,fresh,restore,summary,play,rows,flip,done,won} from '../docs/game.mjs'
+import {day,pair,daily,dailyPool,unlimited,pool,fresh,restore,summary,play,rows,flip,done,won} from '../docs/game.mjs'
 import {normalize} from '../docs/words.mjs'
 test('Tehran midnight and unique normalized answers',()=>{
   assert.equal(day(new Date('2026-12-27T20:30Z')),day(new Date('2026-12-27T20:29Z'))+1)
@@ -135,5 +135,30 @@ test('results cover every Single and Double outcome and keep first solve numbers
       assert.equal(result.used,count===words.length?count:double?9:7)
       assert.deepEqual(result.faces.map(f=>f.solvedAt),words.map((_,i)=>i<count?i+1:0))
     }
+  }
+})
+
+test('daily deck covers every accepted answer and protects cycle boundaries',()=>{
+  const launch=day(new Date('2026-12-29T20:30Z'))
+  assert.ok(dailyPool.length>2000)
+  assert.equal(dailyPool.length%6,0)
+  assert.equal(new Set(dailyPool).size,dailyPool.length)
+  assert.ok(dailyPool.every(w=>w.length===5 && guesses.has(w)))
+  const days=dailyPool.length/6
+  const last=new Map()
+  for(let cycle=0;cycle<4;cycle++){
+    const seen=new Set()
+    for(let i=0;i<days;i++){
+      const n=launch+cycle*days+i
+      const words=[...pair(n),...daily(n,true)]
+      assert.equal(words.length,6)
+      for(const w of words){
+        assert.ok(!seen.has(w))
+        if(last.has(w)) assert.ok(n-last.get(w)>=days-28)
+        last.set(w,n)
+        seen.add(w)
+      }
+    }
+    assert.deepEqual(seen,new Set(dailyPool))
   }
 })
